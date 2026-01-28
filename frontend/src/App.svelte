@@ -1,40 +1,56 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { notifications } from './lib/stores/notifications.js';
+  import { gitStore } from './lib/stores/git.js';
+  import TopToolbar from './lib/components/TopToolbar.svelte';
+  import FileList from './lib/components/FileList.svelte';
+  import DiffView from './lib/components/DiffView.svelte';
+  import CommitPanel from './lib/components/CommitPanel.svelte';
 
-  // Placeholder components - will be created in Phase 3+
-  let repositoryInfo = $state<{ name: string; path: string } | null>(null);
-  let loading = $state(true);
-  let error = $state<string | null>(null);
+  let selectedLine = $state<{ lineNumber: number; side: 'original' | 'modified' } | null>(null);
+
+  const state = $derived(gitStore.state);
+  const notificationList = $derived(notifications.list);
 
   onMount(async () => {
-    try {
-      const response = await fetch('/api/health');
-      if (response.ok) {
-        loading = false;
-      } else {
-        error = 'Failed to connect to API';
-      }
-    } catch (e) {
-      error = 'Failed to connect to API server';
-    }
-    loading = false;
+    await gitStore.loadRepository();
   });
 
-  const notificationList = $derived(notifications.list);
+  async function handleBranchSelect(branchName: string) {
+    await gitStore.selectBranch(branchName);
+  }
+
+  async function handleCommitsSelect(hashes: string[]) {
+    await gitStore.selectCommits(hashes);
+  }
+
+  async function handleFileSelect(fileId: string) {
+    selectedLine = null;
+    await gitStore.selectFile(fileId);
+  }
+
+  async function handleLineClick(lineNumber: number, side: 'original' | 'modified') {
+    selectedLine = { lineNumber, side };
+
+    // Load blame for the selected file and side
+    if (state.selectedFileId) {
+      await gitStore.loadBlame(state.selectedFileId, side);
+    }
+  }
 </script>
 
 <div class="app-container">
   <!-- Top Toolbar -->
-  <header class="toolbar">
-    <div class="toolbar-left">
-      <h1 class="app-title">Git Commit Reviewer</h1>
-      <!-- Branch and Commit selectors will go here -->
-    </div>
-    <div class="toolbar-right">
-      <!-- Export/Import buttons will go here -->
-    </div>
-  </header>
+  <TopToolbar
+    repositoryName={state.repositoryName}
+    branches={state.branches}
+    commits={state.commits}
+    selectedBranch={state.selectedBranch}
+    selectedCommitHashes={state.selectedCommitHashes}
+    isLoading={state.isLoading}
+    onBranchSelect={handleBranchSelect}
+    onCommitsSelect={handleCommitsSelect}
+  />
 
   <!-- Main Content Area -->
   <main class="main-content">
@@ -44,33 +60,34 @@
         <h2>Changed Files</h2>
       </div>
       <div class="panel-content scrollable">
-        {#if loading}
-          <p class="placeholder">Loading...</p>
-        {:else if error}
-          <p class="placeholder error">{error}</p>
-        {:else}
-          <p class="placeholder">Select a branch and commits to view changed files</p>
-        {/if}
+        <FileList
+          files={state.fileChanges}
+          selectedFileId={state.selectedFileId}
+          onSelect={handleFileSelect}
+        />
       </div>
     </aside>
 
     <!-- Center Panel: Diff View -->
     <section class="panel diff-panel">
-      <div class="panel-header">
-        <h2>Diff View</h2>
-      </div>
-      <div class="panel-content scrollable">
-        <p class="placeholder">Select a file to view its diff</p>
-      </div>
+      <DiffView
+        fileDiff={state.currentFileDiff}
+        {selectedLine}
+        onLineClick={handleLineClick}
+      />
     </section>
 
-    <!-- Right Panel: Commit Info / Comments -->
+    <!-- Right Panel: Commit Info -->
     <aside class="panel info-panel">
       <div class="panel-header">
         <h2>Commit Info</h2>
       </div>
       <div class="panel-content scrollable">
-        <p class="placeholder">Select a line to see commit information</p>
+        <CommitPanel
+          blameLines={state.blameLines}
+          commits={state.commits}
+          selectedLineNumber={selectedLine?.lineNumber ?? null}
+        />
       </div>
     </aside>
   </main>
@@ -91,34 +108,7 @@
     height: 100%;
     display: flex;
     flex-direction: column;
-  }
-
-  .toolbar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 8px 16px;
-    background-color: var(--color-bg-secondary);
-    border-bottom: 1px solid var(--color-border);
-    flex-shrink: 0;
-  }
-
-  .toolbar-left {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-  }
-
-  .toolbar-right {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .app-title {
-    font-size: 16px;
-    font-weight: 600;
-    color: var(--color-text);
+    position: relative;
   }
 
   .main-content {
@@ -150,6 +140,7 @@
     text-transform: uppercase;
     letter-spacing: 0.5px;
     color: var(--color-text-secondary);
+    margin: 0;
   }
 
   .panel-content {
@@ -171,17 +162,6 @@
   .info-panel {
     width: 300px;
     flex-shrink: 0;
-  }
-
-  .placeholder {
-    color: var(--color-text-secondary);
-    font-style: italic;
-    text-align: center;
-    padding: 20px;
-  }
-
-  .placeholder.error {
-    color: var(--color-error);
   }
 
   .notification-area {

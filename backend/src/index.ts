@@ -6,6 +6,7 @@ import { initState, getState } from './state.js';
 import { errorHandler } from './middleware/error.js';
 import { createApiRoutes } from './api/index.js';
 import { GitService } from './services/git.service.js';
+import { DiffService } from './services/diff.service.js';
 
 async function main() {
   // Parse CLI arguments
@@ -28,6 +29,9 @@ async function main() {
   console.log(`Reviewing repository: ${repoName}`);
   console.log(`Path: ${options.repositoryPath}`);
 
+  // Create services
+  const diffService = new DiffService(gitService);
+
   // Create Elysia app
   const app = new Elysia()
     .use(errorHandler())
@@ -36,7 +40,7 @@ async function main() {
       methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
       allowedHeaders: ['Content-Type', 'Authorization']
     }))
-    .use(createApiRoutes())
+    .use(createApiRoutes(gitService, diffService))
     .get('/', () => ({
       name: 'Git Commit Reviewer API',
       version: '1.0.0',
