@@ -2,6 +2,7 @@
   import type { Branch, Commit } from '../../../../../backend/src/models/index.js';
   import BranchSelector from './BranchSelector.svelte';
   import CommitSelector from './CommitSelector.svelte';
+  import ExportButton from './ExportButton.svelte';
 
   interface Props {
     repositoryName: string;
@@ -10,8 +11,10 @@
     selectedBranch: string | null;
     selectedCommitHashes: string[];
     isLoading: boolean;
+    hasComments: boolean;
     onBranchSelect: (branchName: string) => void;
     onCommitsSelect: (hashes: string[]) => void;
+    onImportClick: () => void;
   }
 
   let {
@@ -21,8 +24,10 @@
     selectedBranch,
     selectedCommitHashes,
     isLoading,
+    hasComments,
     onBranchSelect,
-    onCommitsSelect
+    onCommitsSelect,
+    onImportClick
   }: Props = $props();
 
   let showCommitSelector = $state(false);
@@ -62,7 +67,15 @@
     {#if isLoading}
       <span class="loading-indicator">Loading...</span>
     {/if}
-    <!-- Export/Import buttons will be added in Phase 6 -->
+    <button
+      class="btn-import"
+      onclick={onImportClick}
+      disabled={isLoading || !selectedBranch}
+      title="Import comments from JSON file"
+    >
+      Import
+    </button>
+    <ExportButton disabled={isLoading || !hasComments} />
   </div>
 </div>
 
