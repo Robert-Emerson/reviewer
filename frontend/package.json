@@ -11,7 +11,9 @@
     "test:watch": "vitest"
   },
   "dependencies": {
-    "marked": "^12.0.0"
+    "@types/uuid": "^11.0.0",
+    "marked": "^12.0.0",
+    "uuid": "^13.0.0"
   },
   "devDependencies": {
     "@sveltejs/vite-plugin-svelte": "^3.0.0",
