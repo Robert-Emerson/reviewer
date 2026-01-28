@@ -1,5 +1,4 @@
 {
-  "extends": "@sveltejs/vite-plugin-svelte/svelte-config",
   "compilerOptions": {
     "target": "ES2022",
     "module": "ESNext",
