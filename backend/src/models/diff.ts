@@ -24,4 +24,5 @@ export interface FileDiff {
   hunks: DiffHunk[];
   originalContent: string;
   modifiedContent: string;
+  isBinary: boolean;
 }

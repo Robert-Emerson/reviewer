@@ -12,12 +12,15 @@
 ## Installation
 
 ```bash
-# Clone and install dependencies
+# Clone and enter the project
 git clone <repository-url>
 cd reviewer
 
-# Install all dependencies (backend + frontend)
-bun install
+# Install backend dependencies
+cd backend && bun install
+
+# Install frontend dependencies
+cd ../frontend && bun install
 ```
 
 ## Running the Application
@@ -50,14 +53,14 @@ cd backend && bun run start
 ### 1. Launch from Command Line
 
 ```bash
-# Review current directory
-reviewer
+# From the backend directory, review the current repository
+cd backend && bun run start
 
-# Review specific repository
-reviewer /path/to/git/repo
+# Review a specific repository
+cd backend && bun run start /path/to/git/repo
 
-# Or use the full command
-bun run --cwd backend start /path/to/repo
+# With custom port
+cd backend && PORT=8080 bun run start /path/to/repo
 ```
 
 The application automatically opens your default browser.
@@ -196,9 +199,6 @@ cd frontend && bun run test
 
 # Run frontend tests in watch mode
 cd frontend && bun run test:watch
-
-# Run E2E tests (optional, requires both servers running)
-cd frontend && bun run test:e2e
 ```
 
 ## Development Tips

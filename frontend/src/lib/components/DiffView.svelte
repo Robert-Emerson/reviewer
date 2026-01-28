@@ -82,9 +82,15 @@
     <div class="placeholder">
       <p>Select a file to view its diff</p>
     </div>
+  {:else if fileDiff.isBinary}
+    <div class="placeholder binary-file">
+      <div class="binary-icon">📄</div>
+      <p>Binary file changed</p>
+      <span class="binary-hint">{fileDiff.path}</span>
+    </div>
   {:else if fileDiff.hunks.length === 0}
     <div class="placeholder">
-      <p>Binary file or no changes to display</p>
+      <p>No changes to display</p>
     </div>
   {:else}
     <div class="diff-header">
@@ -149,6 +155,22 @@
     height: 100%;
     color: var(--color-text-secondary);
     font-style: italic;
+  }
+
+  .placeholder.binary-file {
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .binary-icon {
+    font-size: 48px;
+    font-style: normal;
+  }
+
+  .binary-hint {
+    font-size: 12px;
+    font-family: var(--font-mono);
+    opacity: 0.7;
   }
 
   .diff-header {

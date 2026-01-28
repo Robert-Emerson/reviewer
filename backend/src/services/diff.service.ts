@@ -279,7 +279,8 @@ export class DiffService {
         language: 'text',
         hunks: [],
         originalContent: '',
-        modifiedContent: ''
+        modifiedContent: '',
+        isBinary: true
       };
     }
 
@@ -311,7 +312,8 @@ export class DiffService {
       language,
       hunks,
       originalContent: originalContent || '',
-      modifiedContent
+      modifiedContent,
+      isBinary: false
     };
   }
 

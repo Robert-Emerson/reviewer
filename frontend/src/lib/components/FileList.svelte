@@ -73,6 +73,10 @@
           {getStatusIcon(file.status)}
         </span>
         <div class="file-path">
+          {#if file.status === 'renamed' && file.oldPath}
+            <span class="old-path">{file.oldPath}</span>
+            <span class="rename-arrow">→</span>
+          {/if}
           {#if dir}
             <span class="dir">{dir}</span>
           {/if}
@@ -177,6 +181,18 @@
 
   .name {
     color: var(--color-text);
+  }
+
+  .old-path {
+    color: var(--color-text-secondary);
+    text-decoration: line-through;
+    opacity: 0.7;
+  }
+
+  .rename-arrow {
+    color: var(--color-primary);
+    margin: 0 4px;
+    font-weight: bold;
   }
 
   .file-meta {
